@@ -221,3 +221,19 @@ bool cariKosongPertama(int k, int &baris, char &huruf) {
             }
     return false;
 }
+
+void cariInfoKursi() {
+    cout << "\n=== MENCARI INFO KURSI ===\n";
+    int baris = inputAngka("Nomor baris (1-15): ", 1, JUMLAH_BARIS);
+    char huruf = inputHurufKursi("Huruf kursi (A-F): ");
+    char status = kursi[baris - 1][HURUF_KURSI.find(huruf)];
+    cout << "\nKursi " << baris << huruf << " (" << NAMA_KELAS[kelasDariBaris(baris)] << "):\n";
+    if (status == KOSONG) {
+        cout << "  -> Kursi masih KOSONG.\n";
+    } else if (status == 'X') {
+        cout << "  -> Kursi sudah TERISI (tanpa bagasi).\n";
+    } else {
+        cout << "  -> Kursi sudah TERISI dengan tambahan BAGASI " << status
+             << " (" << KET_BAGASI[indeksBagasi(status)] << ").\n";
+    }
+}
