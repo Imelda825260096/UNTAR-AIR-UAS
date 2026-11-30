@@ -136,3 +136,14 @@ void bacaPasangan(const string &namaFile, const string kunci[], int nilai[], int
             if (k == kunci[i]) nilai[i] = v;
     }
 }
+
+bool cariKosongPertama(int k, int &baris, char &huruf) {
+    for (int b = BARIS_AWAL[k]; b <= BARIS_AKHIR[k]; b++)
+        for (int j = 0; j < JUMLAH_KOLOM; j++)
+            if (kursi[b - 1][j] == KOSONG) {
+                baris = b;
+                huruf = HURUF_KURSI[j];
+                return true;
+            }
+    return false;
+}
