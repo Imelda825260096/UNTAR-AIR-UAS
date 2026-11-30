@@ -237,3 +237,18 @@ void cariInfoKursi() {
              << " (" << KET_BAGASI[indeksBagasi(status)] << ").\n";
     }
 }
+
+void tampilHarga() {
+    cout << "\nDaftar Harga Tiket:\n";
+    for (int k = 0; k < 3; k++)
+        cout << "  " << k + 1 << ". " << left << setw(26) << NAMA_KELAS[k] << right
+             << " baris " << BARIS_AWAL[k] << "-" << left << setw(2) << BARIS_AKHIR[k]
+             << " : " << rupiah(hargaKelas[k]) << right << "\n";
+}
+
+void tampilBagasi() {
+    cout << "\nPilihan Bagasi:\n";
+    for (int b = 0; b < 3; b++)
+        cout << "  " << KUNCI_BAGASI[b] << ". " << left << setw(10) << KET_BAGASI[b] << right
+             << " = " << rupiah(hargaBagasi[b]) << "\n";
+}
