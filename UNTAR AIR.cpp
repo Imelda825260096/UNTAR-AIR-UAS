@@ -349,3 +349,20 @@ void batalPesan() {
         cout << "Pembatalan dibatalkan.\n";
     }
 }
+
+void rekomendasiKursi() {
+    cout << "\n=== REKOMENDASI KURSI TERBAIK ===\n";
+    cout << "  0. Semua kelas\n";
+    for (int k = 0; k < 3; k++)
+        cout << "  " << k + 1 << ". " << NAMA_KELAS[k] << " (baris "
+             << BARIS_AWAL[k] << "-" << BARIS_AKHIR[k] << ")\n";
+    int pilihan = inputAngka("Pilih kelas (0-3): ", 0, 3);
+    for (int k = 0; k < 3; k++) {
+        if (pilihan != 0 && pilihan != k + 1) continue;
+        int baris;
+        char huruf;
+        cout << "  " << left << setw(26) << NAMA_KELAS[k] << right << ": ";
+        if (cariKosongPertama(k, baris, huruf)) cout << "kursi " << baris << huruf << "\n";
+        else cout << "PENUH\n";
+    }
+}
