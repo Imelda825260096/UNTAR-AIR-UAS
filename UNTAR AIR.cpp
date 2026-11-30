@@ -136,3 +136,24 @@ void bacaPasangan(const string &namaFile, const string kunci[], int nilai[], int
             if (k == kunci[i]) nilai[i] = v;
     }
 }
+
+// ---------------------------------------------------------
+//  TAMPILAN
+// ---------------------------------------------------------
+// ----------------------------------------------------------
+// BAGIAN PATRICK KENNEDY (825260023)
+// Denah kursi pesawat
+// ----------------------------------------------------------
+void tampilDenah() {
+    cout << "\n" << string(10, ' ') << "|";
+    for (int j = 0; j < JUMLAH_KOLOM; j++)
+        cout << setw(4) << HURUF_KURSI[j] << string(3, ' ');
+    cout << "\n" << string(10, '-') << "+" << string(42, '-') << "\n";
+    for (int i = 0; i < JUMLAH_BARIS; i++) {
+        cout << left << setw(10) << ("Baris " + to_string(i + 1)) << "|" << right;
+        for (int j = 0; j < JUMLAH_KOLOM; j++)
+            cout << setw(4) << kursi[i][j] << string(3, ' ');
+        cout << "\n";
+    }
+    cout << "\nKeterangan: X = terisi | A/B/C = terisi + bagasi | . = kosong\n";
+}
