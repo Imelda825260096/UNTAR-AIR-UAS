@@ -252,3 +252,10 @@ void tampilBagasi() {
         cout << "  " << KUNCI_BAGASI[b] << ". " << left << setw(10) << KET_BAGASI[b] << right
              << " = " << rupiah(hargaBagasi[b]) << "\n";
 }
+
+int pilihKelas() {                      // mengembalikan indeks kelas 0..2
+    for (int k = 0; k < 3; k++)
+        cout << "  " << k + 1 << ". " << NAMA_KELAS[k] << " (baris "
+             << BARIS_AWAL[k] << "-" << BARIS_AKHIR[k] << ")\n";
+    return inputAngka("Pilih kelas (1-3): ", 1, 3) - 1;
+}
