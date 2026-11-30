@@ -50,9 +50,6 @@ struct Tiket {
     char tanda;     // 'X' atau 'A'/'B'/'C'
 };
 
-// ---------------------------------------------------------
-//  UTILITAS
-// ---------------------------------------------------------
 string rupiah(long long angka) {
     string s = to_string(angka);
     string hasil = "";
@@ -85,9 +82,6 @@ int indeksBagasi(char tanda) {          // 'A'->0, 'B'->1, 'C'->2, lainnya -> -1
     return -1;
 }
 
-// ---------------------------------------------------------
-//  FILE
-// ---------------------------------------------------------
 void simpanKursi() {
     ofstream f(FILE_KURSI);
     for (int i = 0; i < JUMLAH_BARIS; i++) {
@@ -365,4 +359,145 @@ void rekomendasiKursi() {
         if (cariKosongPertama(k, baris, huruf)) cout << "kursi " << baris << huruf << "\n";
         else cout << "PENUH\n";
     }
+}
+long long hitungPendapatan() {
+    long long total = 0;
+    for (int i = 0; i < JUMLAH_BARIS; i++) {
+        int k = kelasDariBaris(i + 1);
+        for (int j = 0; j < JUMLAH_KOLOM; j++) {
+            char s = kursi[i][j];
+            if (s != KOSONG) {
+                total += hargaKelas[k];
+                int b = indeksBagasi(s);
+                if (b >= 0) total += hargaBagasi[b];
+            }
+        }
+    }
+    return total;
+}
+
+string buatStruk(const string &nama, int k, const Tiket dipesan[], int jumlah, const string &waktu) {
+    ostringstream s;
+    string garis(52, '=');
+    long long total = 0;
+    s << garis << "\n" << tengah("STRUK PEMESANAN TIKET UNTAR AIR", 52) << "\n" << garis << "\n";
+    s << "Nama              : " << nama << "\n";
+    s << "Banyak Pemesanan  : " << jumlah << " tiket\n";
+    s << "Kelas Penerbangan : " << NAMA_KELAS[k] << "\n";
+    s << "Harga per Kursi   : " << rupiah(hargaKelas[k]) << "\n";
+    s << "Waktu Pemesanan   : " << waktu << "\n";
+    s << string(52, '-') << "\n";
+    for (int i = 0; i < jumlah; i++) {
+        long long sub = hargaKelas[k];
+        s << "Kursi " << dipesan[i].baris << dipesan[i].huruf << " | ";
+        int b = indeksBagasi(dipesan[i].tanda);
+        if (b >= 0) {
+            s << "Bagasi " << dipesan[i].tanda << " (" << KET_BAGASI[b] << ") + "
+              << rupiah(hargaBagasi[b]) << "\n";
+            sub += hargaBagasi[b];
+        } else {
+            s << "Tanpa bagasi\n";
+        }
+        s << setw(30) << "Subtotal" << " : " << setw(14) << rupiah(sub) << "\n";
+        total += sub;
+    }
+    s << string(52, '-') << "\n";
+    s << setw(30) << "TOTAL PEMBAYARAN" << " : " << setw(14) << rupiah(total) << "\n";
+    s << garis << "\n" << tengah("Terima kasih telah terbang bersama UNTAR AIR!", 52) << "\n" << garis;
+    return s.str();
+}
+
+void tampilStatistik() {
+    int total = JUMLAH_BARIS * JUMLAH_KOLOM;
+    int terisi = 0;
+    for (int i = 0; i < JUMLAH_BARIS; i++)
+        for (int j = 0; j < JUMLAH_KOLOM; j++)
+            if (kursi[i][j] != KOSONG) terisi++;
+    cout << "\n" << string(52, '=') << "\n" << tengah("STATISTIK KURSI & PENDAPATAN", 52)
+         << "\n" << string(52, '=') << "\n";
+    cout << "Jumlah kursi total  : " << total << "\n";
+    cout << "Jumlah kursi kosong : " << total - terisi << "\n";
+    cout << "Jumlah kursi terisi : " << terisi << "\n";
+    cout << "\nPersentase keterisian per kelas:\n";
+    for (int k = 0; k < 3; k++) {
+        int kapasitas = (BARIS_AKHIR[k] - BARIS_AWAL[k] + 1) * JUMLAH_KOLOM;
+        int isi = kapasitas - hitungKosongKelas(k);
+        cout << "  " << left << setw(26) << NAMA_KELAS[k] << right << ": "
+             << setw(2) << isi << "/" << left << setw(2) << kapasitas << right << " = "
+             << fixed << setprecision(1) << setw(5) << (100.0 * isi / kapasitas) << "%\n";
+    }
+    cout << "\nTotal pendapatan saat ini: " << rupiah(hitungPendapatan()) << "\n";
+    cout << string(52, '=') << "\n";
+}
+
+void tampilStruk() {
+    cout << "\n";
+    if (strukTerakhir.empty()) cout << "[INFO] Belum ada transaksi pada sesi ini.\n";
+    else cout << strukTerakhir << "\n";
+}
+
+void resetData() {
+    cout << "\n=== RESET DATA (KHUSUS ADMIN) ===\n";
+    bool berhasil = false;
+    for (int percobaan = 1; percobaan <= 3 && !berhasil; percobaan++) {
+        cout << "Username admin : ";
+        string user = bacaBaris();
+        cout << "Password       : ";
+        string pw = bacaBaris();
+        if (user == ADMIN_USER && pw == ADMIN_PASS) berhasil = true;
+        else cout << "[ERROR] Login gagal (" << percobaan << "/3).\n";
+    }
+    if (!berhasil) {
+        cout << "Login gagal 3 kali. Reset dibatalkan.\n";
+        return;
+    }
+    if (!inputYaTidak("Login berhasil. Yakin reset semua data kursi? (Y/T): ")) {
+        cout << "Reset dibatalkan.\n";
+        return;
+    }
+    long long pendapatan = hitungPendapatan();
+    kosongkanKursi();
+    simpanKursi();
+    cout << "\nSemua data kursi telah dikosongkan.\n";
+    cout << "Pendapatan dari hasil reset : " << rupiah(pendapatan) << "\n";
+    tampilDenah();
+}
+
+void tampilMenu() {
+    cout << "\n" << string(52, '=') << "\n" << tengah("UNTAR AIR - PEMESANAN KURSI PESAWAT", 52)
+         << "\n" << string(52, '=') << "\n";
+    cout << " 1. Mencari info kursi tertentu\n";
+    cout << " 2. Pemesanan kursi\n";
+    cout << " 3. Membatalkan pemesanan\n";
+    cout << " 4. Rekomendasi kursi terbaik\n";
+    cout << " 5. Struk pemesanan tiket\n";
+    cout << " 6. Statistik kursi & total pendapatan\n";
+    cout << " 7. Reset data\n";
+    cout << " 8. Keluar\n";
+}
+
+int main() {
+    bacaPasangan(FILE_HARGA, KUNCI_KELAS, hargaKelas, 3);
+    bacaPasangan(FILE_BAGASI, KUNCI_BAGASI, hargaBagasi, 3);
+    bacaKursi();
+
+    cout << "Selamat datang di UNTAR AIR!\n";
+    tampilDenah();
+
+    int pilihan;
+    do {
+        tampilMenu();
+        pilihan = inputAngka("Pilih menu (1-8): ", 1, 8);
+        switch (pilihan) {
+            case 1: cariInfoKursi();    break;
+            case 2: pesanKursi();       break;
+            case 3: batalPesan();       break;
+            case 4: rekomendasiKursi(); break;
+            case 5: tampilStruk();      break;
+            case 6: tampilStatistik();  break;
+            case 7: resetData();        break;
+            case 8: cout << "\nTerima kasih. Sistem selesai berjalan.\n"; break;
+        }
+    } while (pilihan != 8);
+    return 0;
 }
