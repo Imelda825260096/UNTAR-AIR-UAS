@@ -157,3 +157,10 @@ void tampilDenah() {
     }
     cout << "\nKeterangan: X = terisi | A/B/C = terisi + bagasi | . = kosong\n";
 }
+    string s;
+    if (!getline(cin, s)) {             // input habis (EOF) -> hentikan program
+        cout << "\n[INFO] Input berakhir. Program dihentikan.\n";
+        exit(0);
+    }
+    return trim(s);
+}
