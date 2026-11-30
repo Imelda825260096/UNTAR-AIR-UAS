@@ -330,3 +330,22 @@ void pesanKursi() {
     cout << strukTerakhir << "\n";
     tampilStatistik();
 }
+
+void batalPesan() {
+    cout << "\n=== MEMBATALKAN PEMESANAN ===\n";
+    int baris = inputAngka("Nomor baris (1-15): ", 1, JUMLAH_BARIS);
+    char huruf = inputHurufKursi("Huruf kursi (A-F): ");
+    int kol = HURUF_KURSI.find(huruf);
+    if (kursi[baris - 1][kol] == KOSONG) {
+        cout << "[ERROR] Kursi " << baris << huruf << " belum dipesan, tidak bisa dibatalkan.\n";
+        return;
+    }
+    if (inputYaTidak("Yakin batalkan kursi " + to_string(baris) + huruf + "? (Y/T): ")) {
+        kursi[baris - 1][kol] = KOSONG;
+        simpanKursi();
+        cout << "Pemesanan kursi " << baris << huruf << " berhasil dibatalkan.\n";
+        tampilDenah();
+    } else {
+        cout << "Pembatalan dibatalkan.\n";
+    }
+}
